@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Özür Oyunu ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{
+margin:0;
+overflow:hidden;
+background:linear-gradient(135deg,#ffd1dc,#ffe6f0);
+}
+
+.screen{
+display:none;
+position:absolute;
+top:0;left:0;
+width:100%;
+height:100%;
+padding:30px;
+text-align:center;
+color:#c2185b;
+}
+.active{display:block}
+
+h1,h2,p{color:#c2185b}
+
+button{
+padding:14px 30px;
+border-radius:30px;
+border:none;
+font-size:18px;
+cursor:pointer;
+background:#ff8fab;
+color:white;
+margin:10px;
+transition:.3s;
+}
+button:hover{transform:scale(1.05);background:#ff5d8f}
+
+.heart{
+position:absolute;
+color:#ff3366;
+font-size:14px;
+animation:float 7s linear infinite;
+opacity:.6;
+}
+@keyframes float{
+from{transform:translateY(110vh)}
+to{transform:translateY(-10vh)}
+}
+
+#gameArea{
+width:100%;
+height:60vh;
+background:rgba(255,255,255,.6);
+border-radius:20px;
+margin-top:20px;
+position:relative;
+overflow:hidden;
+}
+
+.penguin{
+position:absolute;
+bottom:10px;
+left:50%;
+transform:translateX(-50%);
+font-size:48px;
+}
+
+.fall{
+position:absolute;
+top:-30px;
+font-size:24px;
+cursor:pointer;
+}
+
+.bar{
+position:fixed;
+right:20px;
+bottom:20px;
+width:200px;
+height:20px;
+border:2px solid #c2185b;
+border-radius:10px;
+overflow:hidden;
+background:white;
+}
+.fill{
+height:100%;
+width:0%;
+background:#ff5d8f;
+}
+
+#gameArea2{
+width:100%;
+height:60vh;
+background:rgba(255,255,255,.6);
+border-radius:20px;
+position:relative;
+overflow:hidden;
+}
+</style>
+</head>
+
+<body>
+
+<!-- EKRAN 1 -->
+<div id="s1" class="screen active">
+<h1>💖</h1>
+<h2>Hazırsan başlıyorum</h2>
+<button onclick="go(2)">Hazırım</button>
+</div>
+
+<!-- EKRAN 2 -->
+<div id="s2" class="screen">
+<p>
+Burada seninle minik bir oyun oynayacağız.<br><br>
+Sen kazanırsan barışmayacaksın 😌<br>
+Ben kazanırsam benimle konuşacaksın.<br><br>
+Hazırsan başlayalım.
+</p>
+<button onclick="tease()">Uzatma lenn konuya gel</button>
+<button onclick="go(3)">Hazırım beyim</button>
+</div>
+
+<!-- EKRAN 3 -->
+<div id="s3" class="screen">
+<p>
+Bunu seçeceğini biliyordum 😏<br>
+Sakin ol bremsesim…<br>
+Bu kadar sinirli olursan kaybedersin.<br><br>
+Neyse başlıyorum.
+</p>
+<button onclick="startGame1()">Başla</button>
+</div>
+
+<!-- OYUN 1 -->
+<div id="game1" class="screen">
+<h2>Kalpleri Topla 💗</h2>
+<p>15 kalp topla</p>
+<div id="gameArea">
+<div class="penguin">🐧</div>
+</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+</div>
+
+<!-- ARA EKRAN -->
+<div id="s4" class="screen">
+<p>
+Aferim canım benim 😌<br>
+2. tura geçmeye hak kazandın.<br><br>
+3 oyundan 2 tanesini kazanamazsan kaybediyorsun.<br>
+Hadi bakalım yavrum.
+</p>
+<button onclick="startGame2()">Hadi başlayalım</button>
+</div>
+
+<!-- OYUN 2 -->
+<div id="game2" class="screen">
+<h2>Penguenlere Dokun 🐧</h2>
+<p>Süre: <span id="time">40</span> sn</p>
+<div id="gameArea2"></div>
+</div>
+
+<!-- FİNAL -->
+<div id="final" class="screen">
+<p id="finalText"></p>
+<button id="love">Seni çok seviyorum</button>
+<button id="less">Seni az seviyorum</button>
+</div>
+
+<script>
+function go(n){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById("s"+n).classList.add("active");
+}
+
+// Kalpler
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDuration=5+Math.random()*4+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),9000);
+},300);
+
+function tease(){go(3);}
+
+// OYUN 1
+let collected=0;
+function startGame1(){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById("game1").classList.add("active");
+
+let area=document.getElementById("gameArea");
+let fill=document.getElementById("fill");
+
+let spawn=setInterval(()=>{
+let f=document.createElement("div");
+f.className="fall";
+f.innerHTML="❤";
+f.style.left=Math.random()*90+"%";
+area.appendChild(f);
+
+let y=0;
+let drop=setInterval(()=>{
+y+=4;
+f.style.top=y+"px";
+if(y>area.offsetHeight){
+f.remove();
+clearInterval(drop);
+}
+},30);
+
+f.onclick=()=>{
+collected++;
+fill.style.width=(collected/15*100)+"%";
+f.remove();
+clearInterval(drop);
+if(collected>=15){
+clearInterval(spawn);
+setTimeout(()=>go(4),800);
+}
+}
+},600);
+}
+
+// OYUN 2
+function startGame2(){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById("game2").classList.add("active");
+
+let area=document.getElementById("gameArea2");
+area.innerHTML="";
+let time=40;
+
+let timer=setInterval(()=>{
+document.getElementById("time").innerText=time;
+time--;
+if(time<0){
+clearInterval(timer);
+setTimeout(()=>finish(),800);
+}
+},1000);
+
+let spawn=setInterval(()=>{
+let p=document.createElement("div");
+p.innerHTML="🐧";
+p.style.fontSize="40px";
+p.style.position="absolute";
+p.style.left=Math.random()*90+"%";
+p.style.top=Math.random()*80+"%";
+area.appendChild(p);
+p.onclick=()=>p.remove();
+setTimeout(()=>p.remove(),900);
+},700);
+}
+
+// FİNAL
+function finish(){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById("final").classList.add("active");
+
+document.getElementById("finalText").innerHTML=
+"Biliyorum bazen birbirimizi kırıyoruz ama…<br><br>"+
+"Sen benim canımsın ❤️<br>"+
+"Sana hazırladığım şeyi umarım beğenmişsindir.";
+
+document.getElementById("less").onclick=()=>{
+document.getElementById("love").style.transform="scale(1.6)";
+};
+}
+</script>
+</body>
+</html>
